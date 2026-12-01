@@ -659,9 +659,8 @@
         </div>
         <button class="modal-close" onclick="closeModal()" aria-label="Close">✕</button>
       </div>
-      <form id="lead-form" action="https://api.web3forms.com/submit" method="POST">
-        <input type="hidden" name="access_key" value="8a4348c6-5d4a-47fc-94bd-817e81528410">
-        <input type="hidden" name="subject" value="New Booking Request - Lappy Friend">
+      <form id="lead-form">
+
         <div class="form-group"><label class="form-label" for="modal-name">Your Name *</label><input type="text"
             id="modal-name" name="name" class="form-control" placeholder="e.g. Rahul Sharma" required></div>
         <div class="form-group"><label class="form-label" for="modal-phone">Phone Number *</label><input type="tel"
@@ -703,7 +702,7 @@
           <p class="privacy-note">Your data is used only to schedule your visit and is not shared with third parties.
           </p>
         </div>
-        <button type="submit" class="btn btn-accent btn-xl"><span>Submit Request</span><svg class="i">
+        <button type="submit" class="btn btn-accent btn-xl"><span>Continue to WhatsApp</span><svg class="i">
             <use href="#i-arrow" />
           </svg></button>
         <p class="form-or-call">Or call us directly: <a href="tel:+91-9891650979">+91 9891650979</a></p>
@@ -746,22 +745,50 @@
     if (location.hash === '#contactnow') openModal();
     document.getElementById('modal-date').min = new Date().toISOString().split('T')[0];
 
-    form.addEventListener('submit', async e => {
+
+    form.addEventListener('submit', function (e) {
       e.preventDefault();
-      const btn = form.querySelector('button[type=submit]'); btn.disabled = true;
-      try {
-        const r = await fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form) });
-        const j = await r.json();
-        if (!j.success) throw 0;
-        form.reset(); form.hidden = true; ok.hidden = false;
-        if (window.gtag) gtag('event', 'lead_submit');
-      } catch (_) {
-        btn.disabled = false; alert('Could not send your request. Please call +91 9891650979.');
+
+      const btn = form.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      btn.querySelector('span').textContent = 'Opening WhatsApp...';
+
+      const name = document.getElementById('modal-name').value.trim();
+      const phone = document.getElementById('modal-phone').value.trim();
+      const email = document.getElementById('modal-email').value.trim();
+      const service = document.getElementById('modal-service').value;
+      const city = document.getElementById('modal-city').value;
+      const date = document.getElementById('modal-date').value;
+      const address = document.getElementById('modal-address').value.trim();
+
+      const message = `
+Hello Lappy Friend! I would like to book a home visit.
+
+Name: ${name}
+Phone: ${phone}
+Email: ${email || 'Not provided'}
+Service Required: ${service}
+City: ${city}
+Preferred Appointment Date: ${date || 'Not specified'}
+Address / Landmark: ${address}
+
+Please contact me to confirm my booking.
+  `.trim();
+
+      const whatsappURL =
+        'https://wa.me/919891650979?text=' +
+        encodeURIComponent(message);
+
+      // Track the booking enquiry in Google Analytics, if available
+      if (window.gtag) {
+        gtag('event', 'lead_submit');
       }
-      btn.disabled = false;
+
+      // Open WhatsApp with the customer's details
+      window.location.href = whatsappURL;
     });
 
-    document.querySelectorAll('[data-ev]').forEach(el => el.addEventListener('click', () => { if (window.gtag) gtag('event', el.dataset.ev); }));
+
   </script>
 
 
